@@ -50,6 +50,7 @@
   },
   "conflict": {
     "resend/resend-wordpress": "*",
+    "wp-plugin/resend": "*",
     "wpackagist-plugin/resend": "*"
   },
   "autoload": {
