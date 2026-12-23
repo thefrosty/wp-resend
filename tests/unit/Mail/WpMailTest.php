@@ -11,6 +11,8 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use TheFrosty\WpResend\Exceptions\ApiException;
+use TheFrosty\WpResend\Exceptions\MissingIdException;
 use TheFrosty\WpResend\Mail\ClientFactory;
 use TheFrosty\WpResend\Mail\Mailer;
 use TheFrosty\WpResend\Mail\WpMail;
@@ -21,6 +23,7 @@ use function add_action;
 use function add_filter;
 use function base64_encode;
 use function file_put_contents;
+use function str_repeat;
 use function tests_retrieve_phpmailer_instance;
 use function unlink;
 use function wp_mail;
@@ -30,8 +33,10 @@ use function wp_tempnam;
  * Class WpMailTest
  * @package TheFrosty\Tests\WpResend\Mail
  */
+#[CoversClass(ApiException::class)]
 #[CoversClass(ClientFactory::class)]
 #[CoversClass(Mailer::class)]
+#[CoversClass(MissingIdException::class)]
 #[CoversClass(WpMail::class)]
 #[UsesClass(Settings::class)]
 final class WpMailTest extends MailTestCase
@@ -40,8 +45,8 @@ final class WpMailTest extends MailTestCase
     private const string TO = 'to@example.com';
 
     /**
-     * Ways the API can fail, and the reason wp_mail_failed should give.
-     * @return array<string, array{0: Response|Throwable, 1: string}>
+     * Ways the API can fail, and the reason and code wp_mail_failed should give.
+     * @return array<string, array{0: Response|Throwable, 1: string, 2: int}>
      */
     public static function failureProvider(): array
     {
@@ -55,16 +60,24 @@ final class WpMailTest extends MailTestCase
                     '{"statusCode":403,"name":"validation_error","message":"The domain is not verified."}'
                 ),
                 'The domain is not verified.',
+                WP_Http::FORBIDDEN,
+            ],
+            'rejected with a malformed code' => [
+                new Response(WP_Http::BAD_REQUEST, $json, '{"code":"invalid","message":"Invalid email."}'),
+                'Invalid email.',
+                0,
             ],
             'timeout' => [
                 new ConnectException('Operation timed out', new Request('POST', 'https://api.resend.com/emails')),
                 'Operation timed out',
+                0,
             ],
             'not JSON' => [
                 new Response(WP_Http::BAD_GATEWAY, ['Content-Type' => 'text/html'], '<h1>Bad Gateway</h1>'),
                 'Bad Gateway',
+                0,
             ],
-            'no ID' => [new Response(WP_Http::OK, $json, '{}'), 'Resend did not return an email ID.'],
+            'no ID' => [new Response(WP_Http::OK, $json, '{}'), 'Resend did not return an email ID.', 0],
         ];
     }
 
@@ -192,7 +205,9 @@ final class WpMailTest extends MailTestCase
         $this->saveSettings();
         $this->queue($this->sent());
         $file = wp_tempnam('invoice.txt');
-        file_put_contents($file, 'From a file');
+        // Long enough for PHPMailer to split it over several lines.
+        $contents = str_repeat('From a file', 50);
+        file_put_contents($file, $contents);
         add_action('phpmailer_init', static function (PHPMailer $phpmailer): void {
             $phpmailer->addStringAttachment('From memory', 'memory.csv');
             $phpmailer->addStringEmbeddedImage('Image', 'logo-id', 'logo.png');
@@ -204,7 +219,7 @@ final class WpMailTest extends MailTestCase
         $this->assertSame(
             [
                 [
-                    'content' => base64_encode('From a file'),
+                    'content' => base64_encode($contents),
                     'filename' => 'Invoice.txt',
                 ],
                 [
@@ -227,7 +242,7 @@ final class WpMailTest extends MailTestCase
      * A failure is reported as one, with the reason.
      */
     #[DataProvider('failureProvider')]
-    public function testFailure(Response|Throwable $response, string $reason): void
+    public function testFailure(Response|Throwable $response, string $reason, int $code): void
     {
         $this->saveSettings();
         $this->queue($response);
@@ -236,6 +251,23 @@ final class WpMailTest extends MailTestCase
         $this->assertSame(0, $this->succeeded);
         $this->assertCount(1, $this->failed);
         $this->assertStringContainsString($reason, $this->failed[0]->get_error_message());
+        $this->assertSame($code, $this->failed[0]->get_error_data()['phpmailer_exception_code']);
+    }
+
+    /**
+     * A file can disappear between wp_mail() adding it and sending. Nothing is sent without it.
+     */
+    public function testUnreadableAttachment(): void
+    {
+        $this->saveSettings();
+        $file = wp_tempnam('invoice.txt');
+        add_action('phpmailer_init', static function () use ($file): void {
+            unlink($file);
+        });
+
+        $this->assertFalse(wp_mail(self::TO, 'Subject', 'Message', '', $file));
+        $this->assertSame([], $this->getRequests());
+        $this->assertStringContainsString($file, $this->failed[0]->get_error_message());
     }
 
     /**
