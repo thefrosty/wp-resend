@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+if (!defined('WP_UNINSTALL_PLUGIN')) {
+    exit;
+}
+
+// No autoloader here: these are TheFrosty\WpResend\Settings\Settings' SECTION and SETTING_API_KEY.
+$delete_settings = static function (): void {
+    if (function_exists('wp_delete_secret')) {
+        wp_delete_secret('wp_resend_settings/api_key');
+    }
+    delete_option('wp_resend_settings');
+};
+
+if (!is_multisite()) {
+    $delete_settings();
+
+    return;
+}
+
+foreach (get_sites(['fields' => 'ids', 'number' => 0]) as $site_id) {
+    switch_to_blog($site_id);
+    $delete_settings();
+    restore_current_blog();
+}

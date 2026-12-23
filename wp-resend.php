@@ -23,6 +23,7 @@ use TheFrosty\WpResend\Settings\Settings;
 use TheFrosty\WpUtilities\Plugin\PluginFactory;
 use TheFrosty\WpUtilities\WpAdmin\DisablePluginAutoUpdates;
 use TheFrosty\WpUtilities\WpAdmin\DisablePluginUpdateCheck;
+use WP_CLI;
 use function defined;
 
 PluginFactory::create('wp-resend', __FILE__)
@@ -34,3 +35,7 @@ PluginFactory::create('wp-resend', __FILE__)
     ->add(new DisablePluginAutoUpdates())
     ->add(new DisablePluginUpdateCheck())
     ->initialize();
+
+if (defined('WP_CLI') && WP_CLI) {
+    WP_CLI::add_command(Cli\TestCommand::COMMAND, new Cli\TestCommand());
+}
