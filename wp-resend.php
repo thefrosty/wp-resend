@@ -38,7 +38,10 @@ use function wp_admin_notice;
 if (class_exists('Resend', false) && !method_exists('Resend', 'client')) {
     add_action('admin_notices', static function (): void {
         wp_admin_notice(
-            esc_html__('WP Resend is not running, because the "Resend" plugin is also active. Deactivate one.', 'wp-resend'),
+            esc_html__(
+                'WP Resend is not running, because the "Resend" plugin is also active. Deactivate one.',
+                'wp-resend'
+            ),
             ['type' => 'error']
         );
     });
