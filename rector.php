@@ -60,6 +60,6 @@ try {
         ->withDeadCodeLevel(8)
         ->withImportNames(importDocBlockNames: false)
         ->withTypeCoverageLevel(10);
-} catch (InvalidConfigurationException $e) {
+} catch (InvalidConfigurationException) {
     // Don't do anything.
 }
