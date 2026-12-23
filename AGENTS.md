@@ -1,0 +1,54 @@
+# AGENTS.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Package Overview
+
+WP Resend is a WordPress plugin that sends all `wp_mail()` email through [Resend](https://resend.com/), using
+`resend/resend-php`. It's based on [CloudCatch/resend](https://github.com/CloudCatch/resend), so it's
+GPL-2.0-or-later, not MIT.
+
+It's installed with Composer, and its dependencies aren't prefixed (no Strauss).
+
+## Development Commands
+
+```bash
+# Run all tests (PHP_CodeSniffer + PHPUnit)
+composer tests
+
+# Run PHP_CodeSniffer only
+composer phpcs
+
+# Run PHP Code Beautifier and Fixer only
+composer phpcs:fix
+
+# Run PHPUnit only
+composer phpunit
+
+# Run PHPUnit with HTML coverage report (90% of lines required)
+composer phpunit:coverage
+```
+
+PHPUnit needs a MySQL or MariaDB database. `tests/wp-tests-config.php` reads `WORDPRESS_DB_NAME`, `WORDPRESS_DB_USER`,
+`WORDPRESS_DB_PASS` and `WORDPRESS_DB_HOST`.
+
+## Architecture Overview
+
+- `wp-resend.php` - Main plugin file, bootstraps the plugin using `PluginFactory`. It stops early when Resend's own
+  plugin is active: that plugin and the SDK both declare a global `Resend` class.
+
+| Component         | Path                      | Purpose                                                    |
+|-------------------|---------------------------|------------------------------------------------------------|
+| `Settings\Config` | `src/Settings/Config.php` | Reads the settings (API key, sender) and holds their names |
+
+### Settings Storage
+
+One option, `resend_settings`, with `api_key`, `from_email` and `from_name`. These are CloudCatch's names: don't rename
+them, so sites that switch keep their settings.
+
+## Coding Standards
+
+- PHP 8.4+ with strict types
+- Rules come from the shared `TheFrostyCodingStandard` ([thefrosty/coding-standard](https://github.com/thefrosty/coding-standard))
+- No magic strings or numbers where a class constant exists; constants are in alphabetical order
+- Don't require a package that `thefrosty/wp-utilities` already brings
