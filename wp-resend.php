@@ -24,6 +24,7 @@ use TheFrosty\WpUtilities\WpAdmin\DisablePluginUpdateCheck;
 use function defined;
 
 PluginFactory::create('wp-resend', __FILE__)
+    ->add(new Mail\WpMail())
     // Composer owns updates, not WordPress.
     ->add(new DisablePluginAutoUpdates())
     ->add(new DisablePluginUpdateCheck())

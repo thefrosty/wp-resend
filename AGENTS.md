@@ -42,7 +42,21 @@ PHPUnit needs a MySQL or MariaDB database. `tests/wp-tests-config.php` reads `WO
 
 | Component           | Path                        | Purpose                                                  |
 |---------------------|-----------------------------|----------------------------------------------------------|
+| `Mail\ClientFactory` | `src/Mail/ClientFactory.php` | Creates the API client, with timeouts                  |
+| `Mail\Mailer`       | `src/Mail/Mailer.php`       | The PHPMailer that sends through the Resend API          |
+| `Mail\WpMail`       | `src/Mail/WpMail.php`       | Swaps core's PHPMailer for `Mailer` on `phpmailer_init`  |
 | `Settings\Settings` | `src/Settings/Settings.php` | The settings' names, and whether they're complete        |
+
+### Sending
+
+- `Mailer` copies the whole PHPMailer object, so core's `wp_mail()` still does all the parsing.
+- It throws on failure. That's how `wp_mail()` returns false and fires `wp_mail_failed`; without exceptions it would
+  fire `wp_mail_succeeded`.
+- Exceptions are in `src/Exceptions/`, and extend PHPMailer's `Exception`: the only one `wp_mail()` catches. It passes their
+  message and code to `wp_mail_failed`; `ApiException`'s code is the API's HTTP status.
+- A `From:` header is ignored on purpose. The sender is the setting, through `wp_mail_from` and `wp_mail_from_name`.
+- With incomplete settings, the plugin does nothing and WordPress sends as usual.
+- Tests use the real SDK with a mocked Guzzle handler, so they check the JSON that would be sent.
 
 ### Settings Storage
 
