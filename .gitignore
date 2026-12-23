@@ -1,0 +1,11 @@
+.DS_Store
+/.idea
+tests/results/
+node_modules/
+tests/.phpunit.cache
+tests/clover.xml
+/vendor
+/wordpress
+.env
+composer.lock
+phpcs-report.xml
