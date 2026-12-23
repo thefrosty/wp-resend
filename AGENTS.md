@@ -40,6 +40,7 @@ PHPUnit needs a MySQL or MariaDB database. `tests/wp-tests-config.php` reads `WO
 | Component             | Path                          | Purpose                                                     |
 |-----------------------|-------------------------------|-------------------------------------------------------------|
 | `Admin\TestEmailForm` | `src/Admin/TestEmailForm.php` | The "Send a test email" form on the settings page           |
+| `Cli\TestCommand`     | `src/Cli/TestCommand.php`     | `wp resend test <email>`                                    |
 | `Mail\ClientFactory`  | `src/Mail/ClientFactory.php`  | Creates the API client, with timeouts                       |
 | `Mail\Mailer`         | `src/Mail/Mailer.php`         | The PHPMailer that sends through the Resend API             |
 | `Mail\TestEmail`      | `src/Mail/TestEmail.php`      | Sends a test email and returns the reason when it fails     |
@@ -68,3 +69,8 @@ it with `Config::getApiKey()`.
 - Rules come from the shared `TheFrostyCodingStandard` ([thefrosty/coding-standard](https://github.com/thefrosty/coding-standard))
 - No magic strings or numbers where a class constant exists; constants are in alphabetical order
 - Don't require a package that `thefrosty/wp-utilities` already brings
+
+## Release Process
+
+1. Set the new version in `wp-resend.php` (the header and `Settings::factory()`), and add it to `CHANGELOG.md`.
+2. Create a GitHub release. `publish.yml` builds the plugin's ZIP and adds it to the release; Packagist picks up the tag.

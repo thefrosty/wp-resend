@@ -28,6 +28,7 @@ use TheFrosty\WpUtilities\Utils\Composer;
 use TheFrosty\WpUtilities\WpAdmin\DisablePluginAutoUpdates;
 use TheFrosty\WpUtilities\WpAdmin\DisablePluginUpdateCheck;
 use TheFrosty\WpUtilities\WpAdmin\GitHubUpdateChecker;
+use WP_CLI;
 use function add_action;
 use function class_exists;
 use function defined;
@@ -66,3 +67,7 @@ $plugin
     ->addIfCondition(DisablePluginAutoUpdates::class, Composer::isComposerInstall($plugin))
     ->addOnHook(GitHubUpdateChecker::class, 'plugins_loaded', admin_only: true, args: ['thefrosty/wp-resend'])
     ->initialize();
+
+if (defined('WP_CLI') && WP_CLI) {
+    WP_CLI::add_command(Cli\TestCommand::COMMAND, new Cli\TestCommand());
+}
