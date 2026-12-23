@@ -19,24 +19,21 @@ Sends all WordPress email through [Resend](https://resend.com/), using
 
 ## Installation
 
+It's only installed with [Composer](https://getcomposer.org/), on a site that loads Composer's autoloader:
+
 ```shell
 composer require thefrosty/wp-resend
 ```
 
-Or upload `wp-resend.zip` from the [latest release](https://github.com/thefrosty/wp-resend/releases/latest).
-
 Then activate it, and add an API key and a sender address in **Settings → Resend**. WordPress sends email as usual until
 both are saved.
 
-### Switching from "Send Emails with Resend"
-
-It uses the same option as CloudCatch's plugin, so your API key and sender are kept. Deactivate that plugin first.
-
 ### Other plugins
 
-- **Resend's own "Resend" plugin** can't be active at the same time: it and the SDK both declare a global `Resend` class.
-- The dependencies aren't prefixed. If another plugin bundles a different version of `resend/resend-php` or Guzzle, the
-  one that loads first is used for both. Installing everything with one Composer project avoids that.
+- **Remove Resend's own "Resend" plugin first.** It and the SDK both declare a global `Resend` class, so having both on a
+  site is a fatal error, even before this plugin is activated.
+- **Deactivate any other plugin that sends email**, such as CloudCatch's "Send Emails with Resend". Its settings aren't
+  imported.
 
 ## The sender
 

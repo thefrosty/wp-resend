@@ -6,12 +6,12 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
     exit;
 }
 
-// No autoloader here: these are TheFrosty\WpResend\Settings\Config's SECTION and API_KEY.
+// No autoloader here: these are TheFrosty\WpResend\Settings\Settings' SECTION and SETTING_API_KEY.
 $delete_settings = static function (): void {
     if (function_exists('wp_delete_secret')) {
-        wp_delete_secret('resend_settings/api_key');
+        wp_delete_secret('wp_resend_settings/api_key');
     }
-    delete_option('resend_settings');
+    delete_option('wp_resend_settings');
 };
 
 if (!is_multisite()) {

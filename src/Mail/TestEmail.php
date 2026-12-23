@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace TheFrosty\WpResend\Mail;
 
-use TheFrosty\WpResend\Settings\Config;
+use TheFrosty\WpResend\Settings\Settings;
 use WP_Error;
 use function __;
 use function add_action;
@@ -41,7 +41,7 @@ final class TestEmail
         }
 
         // Without this, WordPress would send it, which says nothing about Resend.
-        if (!Config::isComplete()) {
+        if (!Settings::isComplete()) {
             return new WP_Error(self::ERROR_INCOMPLETE, __('Save an API key and a sender address first.', 'wp-resend'));
         }
 

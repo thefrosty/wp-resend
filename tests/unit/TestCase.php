@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace TheFrosty\Tests\WpResend;
 
-use TheFrosty\WpResend\Settings\Config;
+use TheFrosty\WpResend\Settings\Settings;
 use TheFrosty\WpUtilities\Plugin\Plugin;
 use TheFrosty\WpUtilities\Plugin\PluginFactory;
 use function dirname;
@@ -54,11 +54,11 @@ class TestCase extends \WP_UnitTestCase
     protected function saveSettings(array $settings = []): void
     {
         update_option(
-            Config::SECTION,
+            Settings::SECTION,
             $settings + [
-                Config::API_KEY => self::API_KEY,
-                Config::FROM_EMAIL => self::FROM_EMAIL,
-                Config::FROM_NAME => self::FROM_NAME,
+                Settings::SETTING_API_KEY => self::API_KEY,
+                Settings::SETTING_FROM_EMAIL => self::FROM_EMAIL,
+                Settings::SETTING_FROM_NAME => self::FROM_NAME,
             ]
         );
     }

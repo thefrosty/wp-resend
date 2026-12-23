@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace TheFrosty\WpResend\Mail;
 
+use Dwnload\WpSettingsApi\Api\Options;
 use PHPMailer\PHPMailer\PHPMailer;
-use TheFrosty\WpResend\Settings\Config;
+use TheFrosty\WpResend\Settings\Settings;
 use TheFrosty\WpUtilities\Plugin\AbstractHookProvider;
 use function add_action;
 use const PHP_INT_MAX;
@@ -41,15 +42,15 @@ final class WpMail extends AbstractHookProvider
      */
     public function replaceMailer(PHPMailer &$phpmailer): void
     {
-        if (!Config::isComplete()) {
+        if (!Settings::isComplete()) {
             return;
         }
 
         $phpmailer = new Mailer(
             $phpmailer,
-            $this->client_factory->create(Config::getApiKey()),
-            Config::getFromEmail(),
-            Config::getFromName()
+            $this->client_factory->create((string)Options::getSecret(Settings::SETTING_API_KEY, Settings::SECTION)),
+            (string)Options::getOption(Settings::SETTING_FROM_EMAIL, Settings::SECTION),
+            (string)Options::getOption(Settings::SETTING_FROM_NAME, Settings::SECTION)
         );
     }
 }
