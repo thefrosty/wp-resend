@@ -4,7 +4,7 @@
  * Description: Send all WordPress email through Resend, using the official Resend PHP SDK.
  * Author: Austin Passy
  * Author URI: https://austin.passy.co/
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires at least: 7.0
  * Tested up to: 7.2.0
  * Requires PHP: 8.4
@@ -30,7 +30,7 @@ PluginFactory::create('wp-resend', __FILE__)
     ->add(new Admin\TestEmailForm())
     ->add(new Mail\WpMail())
     ->add(new Settings())
-    ->add(new WpSettingsApi(Settings::factory('1.0.0')))
+    ->add(new WpSettingsApi(Settings::factory('1.1.0')))
     // Composer owns updates, not WordPress.
     ->add(new DisablePluginAutoUpdates())
     ->add(new DisablePluginUpdateCheck())
