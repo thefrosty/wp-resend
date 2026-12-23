@@ -21,6 +21,8 @@ namespace TheFrosty\WpResend;
 
 defined('ABSPATH') || exit;
 
+use Dwnload\WpSettingsApi\WpSettingsApi;
+use TheFrosty\WpResend\Settings\Settings;
 use TheFrosty\WpUtilities\Plugin\PluginFactory;
 use TheFrosty\WpUtilities\Utils\Composer;
 use TheFrosty\WpUtilities\WpAdmin\DisablePluginAutoUpdates;
@@ -55,7 +57,10 @@ if (is_readable(__DIR__ . '/vendor/autoload.php')) {
 
 $plugin = PluginFactory::create('wp-resend', __FILE__);
 $plugin
+    ->add(new Admin\TestEmailForm())
     ->add(new Mail\WpMail())
+    ->add(new Settings())
+    ->add(new WpSettingsApi(Settings::factory('1.0.0')))
     // Installed with the site's Composer (no bundled vendor/): Composer owns updates, not WordPress.
     ->addIfCondition(DisablePluginUpdateCheck::class, Composer::isComposerInstall($plugin))
     ->addIfCondition(DisablePluginAutoUpdates::class, Composer::isComposerInstall($plugin))

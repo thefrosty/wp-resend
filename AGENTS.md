@@ -37,12 +37,15 @@ PHPUnit needs a MySQL or MariaDB database. `tests/wp-tests-config.php` reads `WO
 - `wp-resend.php` - Main plugin file, bootstraps the plugin using `PluginFactory`. It stops early when Resend's own
   plugin is active: that plugin and the SDK both declare a global `Resend` class.
 
-| Component         | Path                      | Purpose                                                    |
-|-------------------|---------------------------|------------------------------------------------------------|
-| `Mail\WpMail`     | `src/Mail/WpMail.php`     | Swaps core's PHPMailer for `Mailer` on `phpmailer_init`    |
-| `Mail\Mailer`     | `src/Mail/Mailer.php`     | The PHPMailer that sends through the Resend API            |
-| `Mail\ClientFactory` | `src/Mail/ClientFactory.php` | Creates the API client, with timeouts                |
-| `Settings\Config` | `src/Settings/Config.php` | Reads the settings (API key, sender) and holds their names |
+| Component             | Path                          | Purpose                                                     |
+|-----------------------|-------------------------------|-------------------------------------------------------------|
+| `Admin\TestEmailForm` | `src/Admin/TestEmailForm.php` | The "Send a test email" form on the settings page           |
+| `Mail\ClientFactory`  | `src/Mail/ClientFactory.php`  | Creates the API client, with timeouts                       |
+| `Mail\Mailer`         | `src/Mail/Mailer.php`         | The PHPMailer that sends through the Resend API             |
+| `Mail\TestEmail`      | `src/Mail/TestEmail.php`      | Sends a test email and returns the reason when it fails     |
+| `Mail\WpMail`         | `src/Mail/WpMail.php`         | Swaps core's PHPMailer for `Mailer` on `phpmailer_init`     |
+| `Settings\Config`     | `src/Settings/Config.php`     | Reads the settings (API key, sender) and holds their names  |
+| `Settings\Settings`   | `src/Settings/Settings.php`   | The settings page (Settings → Resend) and "not set up" notice |
 
 ### Sending
 
@@ -56,7 +59,8 @@ PHPUnit needs a MySQL or MariaDB database. `tests/wp-tests-config.php` reads `WO
 ### Settings Storage
 
 One option, `resend_settings`, with `api_key`, `from_email` and `from_name`. These are CloudCatch's names: don't rename
-them, so sites that switch keep their settings.
+them, so sites that switch keep their settings. The API key is a `secret` field of `dwnload/wp-settings-api`; always read
+it with `Config::getApiKey()`.
 
 ## Coding Standards
 

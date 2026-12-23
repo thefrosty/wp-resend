@@ -1,0 +1,180 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TheFrosty\WpResend\Settings;
+
+use Dwnload\WpSettingsApi\Api\PluginSettings;
+use Dwnload\WpSettingsApi\Api\SettingField;
+use Dwnload\WpSettingsApi\Api\SettingSection;
+use Dwnload\WpSettingsApi\Settings\FieldManager;
+use Dwnload\WpSettingsApi\Settings\FieldTypes;
+use Dwnload\WpSettingsApi\Settings\SectionManager;
+use Dwnload\WpSettingsApi\SettingsApiFactory;
+use Dwnload\WpSettingsApi\WpSettingsApi;
+use TheFrosty\WpUtilities\Plugin\AbstractHookProvider;
+use function add_query_arg;
+use function admin_url;
+use function array_unshift;
+use function current_user_can;
+use function esc_html__;
+use function esc_url;
+use function get_current_screen;
+use function in_array;
+use function sprintf;
+use function wp_admin_notice;
+
+/**
+ * Class Settings
+ * The settings page: Settings → Resend.
+ * @package TheFrosty\WpResend\Settings
+ */
+final class Settings extends AbstractHookProvider
+{
+
+    public const string MENU_SLUG = self::DOMAIN . '-settings';
+    private const string API_KEYS_URL = 'https://resend.com/api-keys';
+    private const string DOMAIN = 'wp-resend';
+    private const string DOMAINS_URL = 'https://resend.com/domains';
+
+    /**
+     * Create the PluginSettings object.
+     * @param string $version
+     * @return PluginSettings
+     */
+    public static function factory(string $version): PluginSettings
+    {
+        return SettingsApiFactory::create([
+            'domain' => self::DOMAIN,
+            'file' => __FILE__,
+            'menu-slug' => self::MENU_SLUG,
+            'menu-title' => 'Resend',
+            'page-title' => 'Resend Settings',
+            'prefix' => 'wp_resend_',
+            'version' => $version,
+        ]);
+    }
+
+    /**
+     * Get the settings page's URL.
+     * @return string
+     */
+    public static function getUrl(): string
+    {
+        return add_query_arg('page', self::MENU_SLUG, admin_url('options-general.php'));
+    }
+
+    /**
+     * Add class hooks.
+     */
+    public function addHooks(): void
+    {
+        $this->addAction(sprintf(WpSettingsApi::HOOK_INIT_SLUG__S, self::MENU_SLUG), [$this, 'init'], 10, 2);
+        $this->addAction('admin_notices', [$this, 'adminNotice']);
+        $this->addFilter('plugin_action_links_' . $this->getPlugin()->getBasename(), [$this, 'addSettingsLink']);
+    }
+
+    /**
+     * Register the section and its fields.
+     * @param SectionManager $section_manager
+     * @param FieldManager $field_manager
+     */
+    protected function init(SectionManager $section_manager, FieldManager $field_manager): void
+    {
+        $section_id = $section_manager->addSection(
+            new SettingSection([
+                SettingSection::SECTION_ID => Config::SECTION,
+                SettingSection::SECTION_TITLE => 'Resend',
+            ])
+        );
+
+        $field_manager->addField(
+            new SettingField([
+                SettingField::NAME => Config::API_KEY,
+                SettingField::LABEL => esc_html__('API Key', 'wp-resend'),
+                SettingField::DESC => sprintf(
+                    /* translators: %s: a link to the API keys page. */
+                    esc_html__('Create one with "Sending access" at %s.', 'wp-resend'),
+                    $this->getLink(self::API_KEYS_URL)
+                ),
+                SettingField::TYPE => FieldTypes::FIELD_TYPE_SECRET,
+                SettingField::SECTION_ID => $section_id,
+            ])
+        );
+
+        $field_manager->addField(
+            new SettingField([
+                SettingField::NAME => Config::FROM_EMAIL,
+                SettingField::LABEL => esc_html__('From Email', 'wp-resend'),
+                SettingField::DESC => sprintf(
+                    /* translators: %s: a link to the domains page. */
+                    esc_html__('All email is sent from this address. Its domain must be verified at %s.', 'wp-resend'),
+                    $this->getLink(self::DOMAINS_URL)
+                ),
+                SettingField::TYPE => FieldTypes::FIELD_TYPE_EMAIL,
+                SettingField::SECTION_ID => $section_id,
+            ])
+        );
+
+        $field_manager->addField(
+            new SettingField([
+                SettingField::NAME => Config::FROM_NAME,
+                SettingField::LABEL => esc_html__('From Name', 'wp-resend'),
+                SettingField::DESC => esc_html__('Optional.', 'wp-resend'),
+                SettingField::TYPE => FieldTypes::FIELD_TYPE_TEXT,
+                SettingField::SECTION_ID => $section_id,
+            ])
+        );
+    }
+
+    /**
+     * Say so when email isn't sent through Resend yet, on the Plugins and settings pages.
+     */
+    protected function adminNotice(): void
+    {
+        if (
+            !in_array(get_current_screen()?->id, ['plugins', 'settings_page_' . self::MENU_SLUG], true) ||
+            !current_user_can(WpSettingsApi::CAPABILITY) ||
+            Config::isComplete()
+        ) {
+            return;
+        }
+
+        wp_admin_notice(
+            sprintf(
+                /* translators: %s: the settings page's URL. */
+                __(
+                    'Email is not sent through Resend yet. <a href="%s">Add an API key and a sender address</a>.',
+                    'wp-resend'
+                ),
+                esc_url(self::getUrl())
+            ),
+            ['type' => 'warning']
+        );
+    }
+
+    /**
+     * Add a link to the settings page on the Plugins page.
+     * @param array<int|string, string> $actions
+     * @return array<int|string, string>
+     */
+    protected function addSettingsLink(array $actions): array
+    {
+        array_unshift(
+            $actions,
+            sprintf('<a href="%s">%s</a>', esc_url(self::getUrl()), esc_html__('Settings', 'wp-resend'))
+        );
+
+        return $actions;
+    }
+
+    /**
+     * Get a link that opens in a new tab.
+     * @param string $url
+     * @return string
+     */
+    private function getLink(string $url): string
+    {
+        return sprintf('<a href="%1$s" target="_blank" rel="noopener">%1$s</a>', esc_url($url));
+    }
+}
