@@ -5,7 +5,7 @@
  * Author: Austin Passy
  * Author URI: https://austin.passy.co/
  * Version: 1.0.0
- * Requires at least: 6.8
+ * Requires at least: 7.0
  * Tested up to: 7.2.0
  * Requires PHP: 8.4
  * License: GPL-2.0-or-later
@@ -24,23 +24,7 @@ use TheFrosty\WpUtilities\Plugin\PluginFactory;
 use TheFrosty\WpUtilities\WpAdmin\DisablePluginAutoUpdates;
 use TheFrosty\WpUtilities\WpAdmin\DisablePluginUpdateCheck;
 use WP_CLI;
-use function add_action;
-use function class_exists;
 use function defined;
-use function esc_html__;
-use function wp_admin_notice;
-
-// There's no bundled vendor/: the site's own Composer has to autoload the dependencies.
-if (!class_exists(PluginFactory::class)) {
-    add_action('admin_notices', static function (): void {
-        wp_admin_notice(
-            esc_html__('WP Resend is not running. Install it with Composer: thefrosty/wp-resend.', 'wp-resend'),
-            ['type' => 'error']
-        );
-    });
-
-    return;
-}
 
 PluginFactory::create('wp-resend', __FILE__)
     ->add(new Admin\TestEmailForm())

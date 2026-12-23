@@ -14,7 +14,7 @@ Sends all WordPress email through [Resend](https://resend.com/), using
 ## Requirements
 
 - PHP 8.4+
-- WordPress 6.8+
+- WordPress 7.0+
 - A Resend account with a [verified domain](https://resend.com/domains)
 
 ## Installation
