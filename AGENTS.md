@@ -40,12 +40,14 @@ PHPUnit needs a MySQL or MariaDB database. `tests/wp-tests-config.php` reads `WO
 
 - `wp-resend.php` - Main plugin file, bootstraps the plugin using `PluginFactory`.
 
-| Component           | Path                        | Purpose                                                  |
-|---------------------|-----------------------------|----------------------------------------------------------|
-| `Mail\ClientFactory` | `src/Mail/ClientFactory.php` | Creates the API client, with timeouts                  |
-| `Mail\Mailer`       | `src/Mail/Mailer.php`       | The PHPMailer that sends through the Resend API          |
-| `Mail\WpMail`       | `src/Mail/WpMail.php`       | Swaps core's PHPMailer for `Mailer` on `phpmailer_init`  |
-| `Settings\Settings` | `src/Settings/Settings.php` | The settings' names, and whether they're complete        |
+| Component             | Path                          | Purpose                                                   |
+|-----------------------|-------------------------------|-----------------------------------------------------------|
+| `Admin\TestEmailForm` | `src/Admin/TestEmailForm.php` | The "Send a test email" form on the settings page         |
+| `Mail\ClientFactory`  | `src/Mail/ClientFactory.php`  | Creates the API client, with timeouts                     |
+| `Mail\Mailer`         | `src/Mail/Mailer.php`         | The PHPMailer that sends through the Resend API           |
+| `Mail\TestEmail`      | `src/Mail/TestEmail.php`      | Sends a test email and returns the reason when it fails   |
+| `Mail\WpMail`         | `src/Mail/WpMail.php`         | Swaps core's PHPMailer for `Mailer` on `phpmailer_init`   |
+| `Settings\Settings`   | `src/Settings/Settings.php`   | The settings page, the settings' names and the "not set up" notice |
 
 ### Sending
 

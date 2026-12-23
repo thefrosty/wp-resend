@@ -18,13 +18,18 @@ namespace TheFrosty\WpResend;
 
 defined('ABSPATH') || exit;
 
+use Dwnload\WpSettingsApi\WpSettingsApi;
+use TheFrosty\WpResend\Settings\Settings;
 use TheFrosty\WpUtilities\Plugin\PluginFactory;
 use TheFrosty\WpUtilities\WpAdmin\DisablePluginAutoUpdates;
 use TheFrosty\WpUtilities\WpAdmin\DisablePluginUpdateCheck;
 use function defined;
 
 PluginFactory::create('wp-resend', __FILE__)
+    ->add(new Admin\TestEmailForm())
     ->add(new Mail\WpMail())
+    ->add(new Settings())
+    ->add(new WpSettingsApi(Settings::factory('1.0.0')))
     // Composer owns updates, not WordPress.
     ->add(new DisablePluginAutoUpdates())
     ->add(new DisablePluginUpdateCheck())
