@@ -8,6 +8,7 @@ use Dwnload\WpSettingsApi\ActionHookName;
 use Dwnload\WpSettingsApi\WpSettingsApi;
 use TheFrosty\WpResend\Mail\TestEmail;
 use TheFrosty\WpResend\Settings\Settings;
+use TheFrosty\WpUtilities\Api\TransientsTrait;
 use TheFrosty\WpUtilities\Plugin\AbstractHookProvider;
 use WP_Http;
 use function __;
@@ -25,7 +26,6 @@ use function is_string;
 use function is_wp_error;
 use function printf;
 use function sanitize_email;
-use function set_transient;
 use function sprintf;
 use function submit_button;
 use function TheFrosty\WpUtilities\exitOrThrow;
@@ -43,6 +43,8 @@ use function wp_unslash;
  */
 final class TestEmailForm extends AbstractHookProvider
 {
+
+    use TransientsTrait;
 
     public const string ACTION = 'wp_resend_test_email';
     public const string FIELD_EMAIL = 'email';
@@ -115,7 +117,7 @@ final class TestEmailForm extends AbstractHookProvider
                 ),
             is_wp_error($result) ? 'error' : 'success'
         );
-        set_transient(
+        $this->setTransient(
             WpSettingsApi::SETTINGS_ERRORS_TRANSIENT,
             get_settings_errors(),
             WpSettingsApi::SETTINGS_ERRORS_EXPIRATION

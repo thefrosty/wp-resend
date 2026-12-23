@@ -6,6 +6,7 @@ namespace TheFrosty\Tests\WpResend\Mail;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use TheFrosty\WpResend\Exceptions\ApiException;
 use TheFrosty\WpResend\Mail\ClientFactory;
 use TheFrosty\WpResend\Mail\Mailer;
 use TheFrosty\WpResend\Mail\TestEmail;
@@ -23,6 +24,7 @@ use function update_option;
  * @package TheFrosty\Tests\WpResend\Mail
  */
 #[CoversClass(TestEmail::class)]
+#[UsesClass(ApiException::class)]
 #[UsesClass(ClientFactory::class)]
 #[UsesClass(Settings::class)]
 #[UsesClass(Mailer::class)]
