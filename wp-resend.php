@@ -52,6 +52,7 @@ if (is_readable(__DIR__ . '/vendor/autoload.php')) {
 
 $plugin = PluginFactory::create('wp-resend', __FILE__);
 $plugin
+    ->add(new Mail\WpMail())
     // Installed with the site's Composer (no bundled vendor/): Composer owns updates, not WordPress.
     ->addIfCondition(DisablePluginUpdateCheck::class, Composer::isComposerInstall($plugin))
     ->addIfCondition(DisablePluginAutoUpdates::class, Composer::isComposerInstall($plugin))
