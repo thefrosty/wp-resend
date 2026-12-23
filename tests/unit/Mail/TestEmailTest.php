@@ -10,7 +10,7 @@ use TheFrosty\WpResend\Mail\ClientFactory;
 use TheFrosty\WpResend\Mail\Mailer;
 use TheFrosty\WpResend\Mail\TestEmail;
 use TheFrosty\WpResend\Mail\WpMail;
-use TheFrosty\WpResend\Settings\Config;
+use TheFrosty\WpResend\Settings\Settings;
 use WP_Error;
 use WP_Http;
 use function add_filter;
@@ -24,7 +24,7 @@ use function update_option;
  */
 #[CoversClass(TestEmail::class)]
 #[UsesClass(ClientFactory::class)]
-#[UsesClass(Config::class)]
+#[UsesClass(Settings::class)]
 #[UsesClass(Mailer::class)]
 #[UsesClass(WpMail::class)]
 final class TestEmailTest extends MailTestCase

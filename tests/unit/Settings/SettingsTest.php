@@ -9,9 +9,7 @@ use Dwnload\WpSettingsApi\Settings\FieldTypes;
 use Dwnload\WpSettingsApi\Settings\SectionManager;
 use Dwnload\WpSettingsApi\WpSettingsApi;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use TheFrosty\Tests\WpResend\TestCase;
-use TheFrosty\WpResend\Settings\Config;
 use TheFrosty\WpResend\Settings\Settings;
 use function apply_filters;
 use function array_map;
@@ -29,7 +27,6 @@ use function wp_set_current_user;
  * @package TheFrosty\Tests\WpResend\Settings
  */
 #[CoversClass(Settings::class)]
-#[UsesClass(Config::class)]
 final class SettingsTest extends TestCase
 {
 
@@ -59,6 +56,26 @@ final class SettingsTest extends TestCase
     }
 
     /**
+     * The API key and the sender's address are required; the name isn't.
+     */
+    public function testIsComplete(): void
+    {
+        $this->assertFalse(Settings::isComplete());
+
+        $this->saveSettings();
+        $this->assertTrue(Settings::isComplete());
+
+        $this->saveSettings([Settings::SETTING_FROM_NAME => '']);
+        $this->assertTrue(Settings::isComplete());
+
+        $this->saveSettings([Settings::SETTING_API_KEY => '']);
+        $this->assertFalse(Settings::isComplete());
+
+        $this->saveSettings([Settings::SETTING_FROM_EMAIL => '']);
+        $this->assertFalse(Settings::isComplete());
+    }
+
+    /**
      * The three fields are in the option the mailer reads, and the key is a secret.
      */
     public function testFields(): void
@@ -72,14 +89,14 @@ final class SettingsTest extends TestCase
         );
 
         $types = [];
-        foreach (array_values((array)FieldManager::getFields()[Config::SECTION]) as $field) {
+        foreach (array_values((array)FieldManager::getFields()[Settings::SECTION]) as $field) {
             $types[$field->getName()] = $field->getType();
         }
         $this->assertSame(
             [
-                Config::API_KEY => FieldTypes::FIELD_TYPE_SECRET,
-                Config::FROM_EMAIL => FieldTypes::FIELD_TYPE_EMAIL,
-                Config::FROM_NAME => FieldTypes::FIELD_TYPE_TEXT,
+                Settings::SETTING_API_KEY => FieldTypes::FIELD_TYPE_SECRET,
+                Settings::SETTING_FROM_EMAIL => FieldTypes::FIELD_TYPE_EMAIL,
+                Settings::SETTING_FROM_NAME => FieldTypes::FIELD_TYPE_TEXT,
             ],
             $types
         );
@@ -105,7 +122,7 @@ final class SettingsTest extends TestCase
         $this->saveSettings();
         $this->assertSame([false, false, false], $notices($screens));
 
-        $this->saveSettings([Config::API_KEY => '']);
+        $this->saveSettings([Settings::SETTING_API_KEY => '']);
         wp_set_current_user(self::factory()->user->create(['role' => 'editor']));
         $this->assertSame([false, false, false], $notices($screens));
     }

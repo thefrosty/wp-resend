@@ -15,7 +15,6 @@ use TheFrosty\WpResend\Mail\ClientFactory;
 use TheFrosty\WpResend\Mail\Mailer;
 use TheFrosty\WpResend\Mail\TestEmail;
 use TheFrosty\WpResend\Mail\WpMail;
-use TheFrosty\WpResend\Settings\Config;
 use TheFrosty\WpResend\Settings\Settings;
 use TheFrosty\WpUtilities\Exceptions\TerminationException;
 use WP_Http;
@@ -34,7 +33,6 @@ use function wp_set_current_user;
  */
 #[CoversClass(TestEmailForm::class)]
 #[UsesClass(ClientFactory::class)]
-#[UsesClass(Config::class)]
 #[UsesClass(Mailer::class)]
 #[UsesClass(Settings::class)]
 #[UsesClass(TestEmail::class)]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TheFrosty\WpResend\Settings;
 
+use Dwnload\WpSettingsApi\Api\Options;
 use Dwnload\WpSettingsApi\Api\PluginSettings;
 use Dwnload\WpSettingsApi\Api\SettingField;
 use Dwnload\WpSettingsApi\Api\SettingSection;
@@ -27,15 +28,21 @@ use function wp_admin_notice;
 /**
  * Class Settings
  * The settings page: Settings → Resend.
+ * Read the settings with Options::getSecret() (API key) and Options::getOption().
  * @package TheFrosty\WpResend\Settings
  */
 final class Settings extends AbstractHookProvider
 {
 
     public const string MENU_SLUG = self::DOMAIN . '-settings';
+    public const string SECTION = self::PREFIX . 'settings';
+    public const string SETTING_API_KEY = 'api_key';
+    public const string SETTING_FROM_EMAIL = 'from_email';
+    public const string SETTING_FROM_NAME = 'from_name';
     private const string API_KEYS_URL = 'https://resend.com/api-keys';
     private const string DOMAIN = 'wp-resend';
     private const string DOMAINS_URL = 'https://resend.com/domains';
+    private const string PREFIX = 'wp_resend_';
 
     /**
      * Create the PluginSettings object.
@@ -50,7 +57,7 @@ final class Settings extends AbstractHookProvider
             'menu-slug' => self::MENU_SLUG,
             'menu-title' => 'Resend',
             'page-title' => 'Resend Settings',
-            'prefix' => 'wp_resend_',
+            'prefix' => self::PREFIX,
             'version' => $version,
         ]);
     }
@@ -62,6 +69,16 @@ final class Settings extends AbstractHookProvider
     public static function getUrl(): string
     {
         return add_query_arg('page', self::MENU_SLUG, admin_url('options-general.php'));
+    }
+
+    /**
+     * Whether there's enough to send with: an API key and a sender address.
+     * @return bool
+     */
+    public static function isComplete(): bool
+    {
+        return !empty(Options::getSecret(self::SETTING_API_KEY, self::SECTION)) &&
+            !empty(Options::getOption(self::SETTING_FROM_EMAIL, self::SECTION));
     }
 
     /**
@@ -83,14 +100,14 @@ final class Settings extends AbstractHookProvider
     {
         $section_id = $section_manager->addSection(
             new SettingSection([
-                SettingSection::SECTION_ID => Config::SECTION,
+                SettingSection::SECTION_ID => self::SECTION,
                 SettingSection::SECTION_TITLE => 'Resend',
             ])
         );
 
         $field_manager->addField(
             new SettingField([
-                SettingField::NAME => Config::API_KEY,
+                SettingField::NAME => self::SETTING_API_KEY,
                 SettingField::LABEL => esc_html__('API Key', 'wp-resend'),
                 SettingField::DESC => sprintf(
                     /* translators: %s: a link to the API keys page. */
@@ -104,7 +121,7 @@ final class Settings extends AbstractHookProvider
 
         $field_manager->addField(
             new SettingField([
-                SettingField::NAME => Config::FROM_EMAIL,
+                SettingField::NAME => self::SETTING_FROM_EMAIL,
                 SettingField::LABEL => esc_html__('From Email', 'wp-resend'),
                 SettingField::DESC => sprintf(
                     /* translators: %s: a link to the domains page. */
@@ -118,7 +135,7 @@ final class Settings extends AbstractHookProvider
 
         $field_manager->addField(
             new SettingField([
-                SettingField::NAME => Config::FROM_NAME,
+                SettingField::NAME => self::SETTING_FROM_NAME,
                 SettingField::LABEL => esc_html__('From Name', 'wp-resend'),
                 SettingField::DESC => esc_html__('Optional.', 'wp-resend'),
                 SettingField::TYPE => FieldTypes::FIELD_TYPE_TEXT,
@@ -135,7 +152,7 @@ final class Settings extends AbstractHookProvider
         if (
             !in_array(get_current_screen()?->id, ['plugins', 'settings_page_' . self::MENU_SLUG], true) ||
             !current_user_can(WpSettingsApi::CAPABILITY) ||
-            Config::isComplete()
+            self::isComplete()
         ) {
             return;
         }
