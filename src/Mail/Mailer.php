@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace TheFrosty\WpResend\Mail;
 
-use PHPMailer\PHPMailer\Exception;
 use PHPMailer\PHPMailer\PHPMailer;
 use Resend\Client;
+use TheFrosty\WpResend\Exceptions\ApiException;
+use TheFrosty\WpResend\Exceptions\MissingIdException;
 use Throwable;
 use function apply_filters;
 use function array_column;
 use function base64_encode;
-use function file_get_contents;
 use function get_object_vars;
 use function in_array;
-use function is_readable;
 use function property_exists;
 use function sprintf;
+use function str_replace;
 use function strtolower;
 
 /**
@@ -69,9 +69,10 @@ final class Mailer extends PHPMailer
     }
 
     /**
-     * Send the message. Called by PHPMailer.
+     * Send the message. Called by PHPMailer, which passes exceptions on to wp_mail().
      * @return bool
-     * @throws Exception When it can't be sent, for PHPMailer to pass on to wp_mail().
+     * @throws ApiException When Resend rejects it, or can't be reached.
+     * @throws MissingIdException When the response has no email ID.
      */
     protected function resendSend(): bool
     {
@@ -80,11 +81,11 @@ final class Mailer extends PHPMailer
         try {
             $id = $this->client->emails->send($parameters)->toArray()['id'] ?? null;
         } catch (Throwable $throwable) {
-            throw new Exception($throwable->getMessage(), self::STOP_CRITICAL, $throwable);
+            throw new ApiException($throwable);
         }
 
         if (empty($id)) {
-            throw new Exception('Resend did not return an email ID.', self::STOP_CRITICAL);
+            throw new MissingIdException();
         }
 
         return true;
@@ -94,7 +95,6 @@ final class Mailer extends PHPMailer
      * Get the parameters for the "send email" endpoint.
      * @link https://resend.com/docs/api-reference/emails/send-email
      * @return array<string, mixed>
-     * @throws Exception When an attachment can't be read.
      */
     private function getParameters(): array
     {
@@ -166,7 +166,6 @@ final class Mailer extends PHPMailer
     /**
      * Get the attachments.
      * @return array<int, array<string, string>>
-     * @throws Exception When a file can't be read.
      */
     private function getAttachmentParameters(): array
     {
@@ -175,7 +174,10 @@ final class Mailer extends PHPMailer
             [$source, , $name, , $type, $is_string, $disposition, $cid] = $attachment;
 
             $parameters = [
-                'content' => base64_encode($is_string ? $source : $this->readFile($source)),
+                // encodeFile() throws when the file can't be read, and adds line breaks.
+                'content' => $is_string ?
+                    base64_encode($source) :
+                    str_replace(self::$LE, '', $this->encodeFile($source)),
                 'filename' => $name,
             ];
             // Without a type, Resend gets it from the file name, which can say more than a temporary file's path.
@@ -191,21 +193,5 @@ final class Mailer extends PHPMailer
         }
 
         return $attachments;
-    }
-
-    /**
-     * Read an attachment's file.
-     * @param string $path
-     * @return string
-     * @throws Exception When it can't be read.
-     */
-    private function readFile(string $path): string
-    {
-        $contents = is_readable($path) ? file_get_contents($path) : false;
-        if ($contents === false) {
-            throw new Exception(self::lang('file_open') . $path, self::STOP_CONTINUE);
-        }
-
-        return $contents;
     }
 }
