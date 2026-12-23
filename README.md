@@ -49,11 +49,13 @@ domains you've verified. `Reply-To:` works.
 
 ## When an email isn't sent
 
-`wp_mail()` returns `false`, and `wp_mail_failed` has Resend's reason:
+`wp_mail()` returns `false`, and `wp_mail_failed` has Resend's reason. `phpmailer_exception_code` in the error's data is the
+API's HTTP status, or `0` when it couldn't be reached:
 
 ```php
 add_action('wp_mail_failed', static function (WP_Error $error): void {
-    error_log($error->get_error_message());
+    $status = $error->get_error_data()['phpmailer_exception_code'] ?? 0;
+    error_log(sprintf('%s (%d)', $error->get_error_message(), $status));
 });
 ```
 
