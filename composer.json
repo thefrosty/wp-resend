@@ -49,6 +49,7 @@
     "yoast/phpunit-polyfills": "^4.0"
   },
   "conflict": {
+    "resend/resend-wordpress": "*",
     "wpackagist-plugin/resend": "*"
   },
   "autoload": {
