@@ -1,0 +1,30 @@
+<?php
+/**
+ * Plugin Name: WP Resend
+ * Description: Send all WordPress email through Resend, using the official Resend PHP SDK.
+ * Author: Austin Passy
+ * Author URI: https://austin.passy.co/
+ * Version: 1.0.0
+ * Requires at least: 7.0
+ * Tested up to: 7.2.0
+ * Requires PHP: 8.4
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Plugin URI: https://github.com/thefrosty/wp-resend
+ * Update URI: https://github.com/thefrosty/wp-resend
+ */
+
+namespace TheFrosty\WpResend;
+
+defined('ABSPATH') || exit;
+
+use TheFrosty\WpUtilities\Plugin\PluginFactory;
+use TheFrosty\WpUtilities\WpAdmin\DisablePluginAutoUpdates;
+use TheFrosty\WpUtilities\WpAdmin\DisablePluginUpdateCheck;
+use function defined;
+
+PluginFactory::create('wp-resend', __FILE__)
+    // Composer owns updates, not WordPress.
+    ->add(new DisablePluginAutoUpdates())
+    ->add(new DisablePluginUpdateCheck())
+    ->initialize();
