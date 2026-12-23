@@ -45,6 +45,7 @@ PHPUnit needs a MySQL or MariaDB database. `tests/wp-tests-config.php` reads `WO
 | `Admin\TestEmailForm` | `src/Admin/TestEmailForm.php` | The "Send a test email" form on the settings page         |
 | `Cli\TestCommand`     | `src/Cli/TestCommand.php`     | `wp resend test <email>`                                  |
 | `Mail\ClientFactory`  | `src/Mail/ClientFactory.php`  | Creates the API client, with timeouts                     |
+| `Mail\HttpClient`     | `src/Mail/HttpClient.php`     | Fires `wp_resend_response` with each API response         |
 | `Mail\Mailer`         | `src/Mail/Mailer.php`         | The PHPMailer that sends through the Resend API           |
 | `Mail\TestEmail`      | `src/Mail/TestEmail.php`      | Sends a test email and returns the reason when it fails   |
 | `Mail\WpMail`         | `src/Mail/WpMail.php`         | Swaps core's PHPMailer for `Mailer` on `phpmailer_init`   |

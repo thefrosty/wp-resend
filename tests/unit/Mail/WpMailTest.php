@@ -11,9 +11,11 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use Psr\Http\Message\ResponseInterface;
 use TheFrosty\WpResend\Exceptions\ApiException;
 use TheFrosty\WpResend\Exceptions\MissingIdException;
 use TheFrosty\WpResend\Mail\ClientFactory;
+use TheFrosty\WpResend\Mail\HttpClient;
 use TheFrosty\WpResend\Mail\Mailer;
 use TheFrosty\WpResend\Mail\WpMail;
 use TheFrosty\WpResend\Settings\Settings;
@@ -35,6 +37,7 @@ use function wp_tempnam;
  */
 #[CoversClass(ApiException::class)]
 #[CoversClass(ClientFactory::class)]
+#[CoversClass(HttpClient::class)]
 #[CoversClass(Mailer::class)]
 #[CoversClass(MissingIdException::class)]
 #[CoversClass(WpMail::class)]
@@ -148,6 +151,37 @@ final class WpMailTest extends MailTestCase
         $parameters = $this->getParameters();
         $this->assertSame('<p>Hello</p>', $parameters['html']);
         $this->assertArrayNotHasKey('text', $parameters);
+    }
+
+    /**
+     * Each response is passed on, accepted or not, and reading its body doesn't stop the email.
+     */
+    public function testResponseAction(): void
+    {
+        $this->saveSettings();
+        $this->queue(
+            $this->sent()->withHeader('x-resend-daily-quota', '7'),
+            $this->json(['message' => 'Too many emails.'], WP_Http::TOO_MANY_REQUESTS)
+        );
+        $responses = [];
+        add_action(HttpClient::ACTION_RESPONSE, static function (ResponseInterface $response) use (&$responses): void {
+            $responses[] = [
+                $response->getStatusCode(),
+                $response->getHeaderLine('x-resend-daily-quota'),
+                $response->getBody()->getContents(),
+            ];
+        });
+
+        $this->assertTrue(wp_mail(self::TO, 'Subject', 'Message'));
+        $this->assertFalse(wp_mail(self::TO, 'Subject', 'Message'));
+        $this->assertSame(
+            [
+                [WP_Http::OK, '7', '{"id":"f3b1c2d4"}'],
+                [WP_Http::TOO_MANY_REQUESTS, '', '{"message":"Too many emails."}'],
+            ],
+            $responses
+        );
+        $this->assertSame('Too many emails.', $this->failed[0]->get_error_message());
     }
 
     /**

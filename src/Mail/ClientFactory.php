@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace TheFrosty\WpResend\Mail;
 
-use GuzzleHttp\Client as HttpClient;
+use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\RequestOptions;
 use Psr\Http\Client\ClientInterface;
 use Resend\Client;
@@ -41,14 +41,14 @@ final readonly class ClientFactory
      */
     public function create(#[SensitiveParameter] string $api_key): Client
     {
-        $http_client = $this->http_client ?? new HttpClient([
+        $http_client = $this->http_client ?? new GuzzleClient([
             RequestOptions::CONNECT_TIMEOUT => self::CONNECT_TIMEOUT,
             RequestOptions::TIMEOUT => self::TIMEOUT,
         ]);
 
         return new Client(
             new HttpTransporter(
-                $http_client,
+                new HttpClient($http_client),
                 BaseUri::from(self::BASE_URI),
                 Headers::withAuthorization(ApiKey::from($api_key))
             )

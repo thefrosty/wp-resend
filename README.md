@@ -59,6 +59,19 @@ add_action('wp_mail_failed', static function (WP_Error $error): void {
 });
 ```
 
+## Resend's responses
+
+`wp_resend_response` fires after every answer from Resend, with the
+[PSR-7 response](https://www.php-fig.org/psr/psr-7/). Its headers have the account's
+[quota use](https://resend.com/docs/api-reference/rate-limit), for example:
+
+```php
+add_action('wp_resend_response', static function (Psr\Http\Message\ResponseInterface $response): void {
+    // The daily count is only sent on Resend's free plan.
+    update_option('emails_sent_today', (int)$response->getHeaderLine('x-resend-daily-quota'), false);
+});
+```
+
 ## WP-CLI
 
 ```shell
