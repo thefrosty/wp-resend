@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use TheFrosty\Tests\WpResend\Mail\MailTestCase;
 use TheFrosty\WpResend\Admin\TestEmailForm;
+use TheFrosty\WpResend\Exceptions\ApiException;
 use TheFrosty\WpResend\Mail\ClientFactory;
 use TheFrosty\WpResend\Mail\Mailer;
 use TheFrosty\WpResend\Mail\TestEmail;
@@ -32,6 +33,7 @@ use function wp_set_current_user;
  * @package TheFrosty\Tests\WpResend\Admin
  */
 #[CoversClass(TestEmailForm::class)]
+#[UsesClass(ApiException::class)]
 #[UsesClass(ClientFactory::class)]
 #[UsesClass(Mailer::class)]
 #[UsesClass(Settings::class)]
