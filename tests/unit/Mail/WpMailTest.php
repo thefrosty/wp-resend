@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use TheFrosty\WpResend\Mail\ClientFactory;
 use TheFrosty\WpResend\Mail\Mailer;
 use TheFrosty\WpResend\Mail\WpMail;
-use TheFrosty\WpResend\Settings\Config;
+use TheFrosty\WpResend\Settings\Settings;
 use Throwable;
 use WP_Http;
 use function add_action;
@@ -33,7 +33,7 @@ use function wp_tempnam;
 #[CoversClass(ClientFactory::class)]
 #[CoversClass(Mailer::class)]
 #[CoversClass(WpMail::class)]
-#[UsesClass(Config::class)]
+#[UsesClass(Settings::class)]
 final class WpMailTest extends MailTestCase
 {
 
@@ -73,7 +73,7 @@ final class WpMailTest extends MailTestCase
      */
     public function testIncompleteSettingsUseWordPress(): void
     {
-        $this->saveSettings([Config::API_KEY => '']);
+        $this->saveSettings([Settings::SETTING_API_KEY => '']);
 
         $this->assertTrue(wp_mail(self::TO, 'Subject', 'Message'));
         $this->assertSame([], $this->getRequests());
@@ -169,7 +169,7 @@ final class WpMailTest extends MailTestCase
      */
     public function testSenderFilters(): void
     {
-        $this->saveSettings([Config::FROM_NAME => '']);
+        $this->saveSettings([Settings::SETTING_FROM_NAME => '']);
         $this->queue($this->sent(), $this->sent());
 
         wp_mail(self::TO, 'Subject', 'Message');

@@ -8,7 +8,11 @@ WP Resend is a WordPress plugin that sends all `wp_mail()` email through [Resend
 `resend/resend-php`. It's based on [CloudCatch/resend](https://github.com/CloudCatch/resend), so it's
 GPL-2.0-or-later, not MIT.
 
-It's installed with Composer, and its dependencies aren't prefixed (no Strauss).
+It's only installed with Composer: there's no bundled `vendor/`, release ZIP or update checker, and its dependencies
+aren't prefixed (no Strauss).
+
+Resend's own "Resend" plugin can't be on the same site. It and the SDK both declare a global `Resend` class, and the
+site's Composer loads the SDK first.
 
 ## Development Commands
 
@@ -34,15 +38,14 @@ PHPUnit needs a MySQL or MariaDB database. `tests/wp-tests-config.php` reads `WO
 
 ## Architecture Overview
 
-- `wp-resend.php` - Main plugin file, bootstraps the plugin using `PluginFactory`. It stops early when Resend's own
-  plugin is active: that plugin and the SDK both declare a global `Resend` class.
+- `wp-resend.php` - Main plugin file, bootstraps the plugin using `PluginFactory`.
 
-| Component         | Path                      | Purpose                                                    |
-|-------------------|---------------------------|------------------------------------------------------------|
-| `Mail\WpMail`     | `src/Mail/WpMail.php`     | Swaps core's PHPMailer for `Mailer` on `phpmailer_init`    |
-| `Mail\Mailer`     | `src/Mail/Mailer.php`     | The PHPMailer that sends through the Resend API            |
-| `Mail\ClientFactory` | `src/Mail/ClientFactory.php` | Creates the API client, with timeouts                |
-| `Settings\Config` | `src/Settings/Config.php` | Reads the settings (API key, sender) and holds their names |
+| Component           | Path                        | Purpose                                                  |
+|---------------------|-----------------------------|----------------------------------------------------------|
+| `Mail\ClientFactory` | `src/Mail/ClientFactory.php` | Creates the API client, with timeouts                  |
+| `Mail\Mailer`       | `src/Mail/Mailer.php`       | The PHPMailer that sends through the Resend API          |
+| `Mail\WpMail`       | `src/Mail/WpMail.php`       | Swaps core's PHPMailer for `Mailer` on `phpmailer_init`  |
+| `Settings\Settings` | `src/Settings/Settings.php` | The settings' names, and whether they're complete        |
 
 ### Sending
 
@@ -55,8 +58,8 @@ PHPUnit needs a MySQL or MariaDB database. `tests/wp-tests-config.php` reads `WO
 
 ### Settings Storage
 
-One option, `resend_settings`, with `api_key`, `from_email` and `from_name`. These are CloudCatch's names: don't rename
-them, so sites that switch keep their settings.
+One option, `Settings::SECTION`. Read it with `dwnload/wp-settings-api` directly: `Options::getSecret()` for the API key,
+`Options::getOption()` for the rest.
 
 ## Coding Standards
 
