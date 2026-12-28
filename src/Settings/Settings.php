@@ -13,11 +13,13 @@ use Dwnload\WpSettingsApi\Settings\FieldTypes;
 use Dwnload\WpSettingsApi\Settings\SectionManager;
 use Dwnload\WpSettingsApi\SettingsApiFactory;
 use Dwnload\WpSettingsApi\WpSettingsApi;
+use TheFrosty\WpResend\Webhook\Endpoint;
 use TheFrosty\WpUtilities\Plugin\AbstractHookProvider;
 use function add_query_arg;
 use function admin_url;
 use function array_unshift;
 use function current_user_can;
+use function esc_html;
 use function esc_html__;
 use function esc_url;
 use function get_current_screen;
@@ -40,10 +42,12 @@ final class Settings extends AbstractHookProvider
     public const string SETTING_FROM_EMAIL = 'from_email';
     public const string SETTING_FROM_NAME = 'from_name';
     public const string SETTING_MONTHLY_LIMIT = 'monthly_limit';
+    public const string SETTING_WEBHOOK_SECRET = 'webhook_secret';
     private const string API_KEYS_URL = 'https://resend.com/api-keys';
     private const string DOMAIN = 'wp-resend';
     private const string DOMAINS_URL = 'https://resend.com/domains';
     private const string PREFIX = 'wp_resend_';
+    private const string WEBHOOKS_URL = 'https://resend.com/webhooks';
 
     /**
      * Create the PluginSettings object.
@@ -153,6 +157,24 @@ final class Settings extends AbstractHookProvider
                     'wp-resend'
                 ),
                 SettingField::TYPE => FieldTypes::FIELD_TYPE_NUMBER,
+                SettingField::SECTION_ID => $section_id,
+            ])
+        );
+
+        $field_manager->addField(
+            new SettingField([
+                SettingField::NAME => self::SETTING_WEBHOOK_SECRET,
+                SettingField::LABEL => esc_html__('Webhook Signing Secret', 'wp-resend'),
+                SettingField::DESC => sprintf(
+                    /* translators: 1: a link to the webhooks page, 2: this site's webhook address. */
+                    esc_html__(
+                        'Optional. Add a webhook at %1$s with the address %2$s to hear about bounces and spam reports.',
+                        'wp-resend'
+                    ),
+                    $this->getLink(self::WEBHOOKS_URL),
+                    sprintf('<code>%s</code>', esc_html(Endpoint::getUrl()))
+                ),
+                SettingField::TYPE => FieldTypes::FIELD_TYPE_SECRET,
                 SettingField::SECTION_ID => $section_id,
             ])
         );
