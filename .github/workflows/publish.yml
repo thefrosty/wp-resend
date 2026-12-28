@@ -38,14 +38,13 @@ jobs:
           tag-prefix: none
           version: ${{ github.event_name == 'push' && github.ref_name || '' }}
 
-      # The store gets the version, the date, the changelog and the requirements, but no pre-releases. Without the
-      # variable, there's no download yet. Once there is, run the job again.
+      # The store gets the version, the date, the changelog and the requirements, but no pre-releases.
       - name: Update the download on the store
-        if: vars.EDD_DOWNLOAD_ID != '' && steps.release.outputs.prerelease == 'false'
+        if: steps.release.outputs.prerelease == 'false'
         uses: thefrosty/wp-utilities-dev/actions/edd-release@main
         with:
           store-url: https://frosty.media
-          download-id: ${{ vars.EDD_DOWNLOAD_ID }}
+          download-id: '248307'
           username: ${{ secrets.EDD_STORE_USER }}
           application-password: ${{ secrets.EDD_STORE_APPLICATION_PASSWORD }}
           file-mode: none
