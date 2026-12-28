@@ -65,6 +65,8 @@ Resend's free plan sends 100 emails a day and 3,000 a month, and counts each rec
 email. **Emails sent**, on the dashboard and the settings page, shows how much is used. It's Resend's own count, from its
 answer to this site's last email, so it also has what other sites sent from the same account.
 
+![Emails sent, on the dashboard](.github/emails-sent.png?raw=true "Emails sent")
+
 A paid plan has no daily limit. Add its monthly one in the settings.
 
 Emails that can wait should leave room for the ones that can't, such as password resets:
