@@ -39,6 +39,7 @@ final class Settings extends AbstractHookProvider
     public const string SETTING_API_KEY = 'api_key';
     public const string SETTING_FROM_EMAIL = 'from_email';
     public const string SETTING_FROM_NAME = 'from_name';
+    public const string SETTING_MONTHLY_LIMIT = 'monthly_limit';
     private const string API_KEYS_URL = 'https://resend.com/api-keys';
     private const string DOMAIN = 'wp-resend';
     private const string DOMAINS_URL = 'https://resend.com/domains';
@@ -139,6 +140,19 @@ final class Settings extends AbstractHookProvider
                 SettingField::LABEL => esc_html__('From Name', 'wp-resend'),
                 SettingField::DESC => esc_html__('Optional.', 'wp-resend'),
                 SettingField::TYPE => FieldTypes::FIELD_TYPE_TEXT,
+                SettingField::SECTION_ID => $section_id,
+            ])
+        );
+
+        $field_manager->addField(
+            new SettingField([
+                SettingField::NAME => self::SETTING_MONTHLY_LIMIT,
+                SettingField::LABEL => esc_html__('Monthly Limit', 'wp-resend'),
+                SettingField::DESC => esc_html__(
+                    'How many emails a month a paid plan has. The free plan’s limits are known.',
+                    'wp-resend'
+                ),
+                SettingField::TYPE => FieldTypes::FIELD_TYPE_NUMBER,
                 SettingField::SECTION_ID => $section_id,
             ])
         );

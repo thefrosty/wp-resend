@@ -59,16 +59,41 @@ add_action('wp_mail_failed', static function (WP_Error $error): void {
 });
 ```
 
+## Resend's limits
+
+Resend's free plan sends 100 emails a day and 3,000 a month, and counts each recipient. Past a limit, it refuses every
+email. **Emails sent**, on the dashboard and the settings page, shows how much is used. It's Resend's own count, from its
+answer to this site's last email, so it also has what other sites sent from the same account.
+
+A paid plan has no daily limit. Add its monthly one in the settings.
+
+Emails that can wait should leave room for the ones that can't, such as password resets:
+
+```php
+use TheFrosty\WpResend\Quota\Quota;
+
+// How many emails can still be sent now, or null when the limit isn't known.
+$remaining = new Quota()->getRemaining();
+```
+
+`wp_resend_quota_threshold` fires once when 80% of a limit is used, and once at 100%:
+
+```php
+add_action('wp_resend_quota_threshold', static function (Period $period, int $used, int $limit, int $percent): void {
+    error_log("$used of the $limit emails a $period->value are sent ($percent%).");
+}, 10, 4);
+```
+
 ## Resend's responses
 
 `wp_resend_response` fires after every answer from Resend, with the
-[PSR-7 response](https://www.php-fig.org/psr/psr-7/). Its headers have the account's
-[quota use](https://resend.com/docs/api-reference/rate-limit), for example:
+[PSR-7 response](https://www.php-fig.org/psr/psr-7/), for example to log failures:
 
 ```php
 add_action('wp_resend_response', static function (Psr\Http\Message\ResponseInterface $response): void {
-    // The daily count is only sent on Resend's free plan.
-    update_option('emails_sent_today', (int)$response->getHeaderLine('x-resend-daily-quota'), false);
+    if ($response->getStatusCode() >= 400) {
+        error_log((string)$response->getBody());
+    }
 });
 ```
 

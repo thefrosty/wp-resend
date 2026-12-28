@@ -42,6 +42,7 @@ PHPUnit needs a MySQL or MariaDB database. `tests/wp-tests-config.php` reads `WO
 
 | Component             | Path                          | Purpose                                                   |
 |-----------------------|-------------------------------|-----------------------------------------------------------|
+| `Admin\QuotaStats`    | `src/Admin/QuotaStats.php`    | "Emails sent", on the dashboard and the settings page       |
 | `Admin\TestEmailForm` | `src/Admin/TestEmailForm.php` | The "Send a test email" form on the settings page         |
 | `Cli\TestCommand`     | `src/Cli/TestCommand.php`     | `wp resend test <email>`                                  |
 | `Mail\ClientFactory`  | `src/Mail/ClientFactory.php`  | Creates the API client, with timeouts                     |
@@ -49,6 +50,8 @@ PHPUnit needs a MySQL or MariaDB database. `tests/wp-tests-config.php` reads `WO
 | `Mail\Mailer`         | `src/Mail/Mailer.php`         | The PHPMailer that sends through the Resend API           |
 | `Mail\TestEmail`      | `src/Mail/TestEmail.php`      | Sends a test email and returns the reason when it fails   |
 | `Mail\WpMail`         | `src/Mail/WpMail.php`         | Swaps core's PHPMailer for `Mailer` on `phpmailer_init`   |
+| `Quota\Period`        | `src/Quota/Period.php`        | A day and a month: the free plan's limits and the headers |
+| `Quota\Quota`         | `src/Quota/Quota.php`         | How many emails are sent and left, from Resend's headers  |
 | `Settings\Settings`   | `src/Settings/Settings.php`   | The settings page, the settings' names and the "not set up" notice |
 
 ### Sending
@@ -61,6 +64,12 @@ PHPUnit needs a MySQL or MariaDB database. `tests/wp-tests-config.php` reads `WO
 - A `From:` header is ignored on purpose. The sender is the setting, through `wp_mail_from` and `wp_mail_from_name`.
 - With incomplete settings, the plugin does nothing and WordPress sends as usual.
 - Tests use the real SDK with a mocked Guzzle handler, so they check the JSON that would be sent.
+
+### Limits
+
+- `Quota` never counts: it saves what Resend reports with each response, in the option `Quota::OPTION`.
+- A response with a daily count means the free plan, whose limits are in `Period`. Without one, the monthly limit comes
+  from the settings.
 
 ### Settings Storage
 
