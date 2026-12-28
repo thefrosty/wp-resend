@@ -87,4 +87,10 @@ and the webhook's signing secret, `Options::getOption()` for the rest.
 ## Release Process
 
 1. Set the new version in `wp-resend.php` (the header and `Settings::factory()`), and add it to `CHANGELOG.md`.
-2. Create a GitHub release. Packagist picks up its tag; there's no ZIP.
+2. Push the version's tag, such as `1.2.3`, for a version that's on `main`. Or make the change in a branch named
+   `release/1.2.3`: merging it makes the tag too.
+
+`.github/workflows/publish.yml` then publishes the GitHub release with GitHub's notes, and updates the download on the
+store (with the `EDD_STORE_USER` and `EDD_STORE_APPLICATION_PASSWORD` secrets). It fails when the tag isn't the version in
+the plugin's header. A version with letters, such as `1.2.3-RC1`, is a pre-release, which the store doesn't get. Packagist
+picks up the tag; there's no ZIP.
