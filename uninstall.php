@@ -6,11 +6,12 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
     exit;
 }
 
-// No autoloader here: these are TheFrosty\WpResend\Settings\Settings' SECTION and SETTING_API_KEY.
+// No autoloader here: these are the values of Settings' SECTION and SETTING_API_KEY, and Quota's OPTION.
 $delete_settings = static function (): void {
     if (function_exists('wp_delete_secret')) {
         wp_delete_secret('wp_resend_settings/api_key');
     }
+    delete_option('wp_resend_quota');
     delete_option('wp_resend_settings');
 };
 

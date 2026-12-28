@@ -76,7 +76,7 @@ final class SettingsTest extends TestCase
     }
 
     /**
-     * The three fields are in the option the mailer reads, and the key is a secret.
+     * The fields are in the option the mailer reads, and the key is a secret.
      */
     public function testFields(): void
     {
@@ -97,6 +97,7 @@ final class SettingsTest extends TestCase
                 Settings::SETTING_API_KEY => FieldTypes::FIELD_TYPE_SECRET,
                 Settings::SETTING_FROM_EMAIL => FieldTypes::FIELD_TYPE_EMAIL,
                 Settings::SETTING_FROM_NAME => FieldTypes::FIELD_TYPE_TEXT,
+                Settings::SETTING_MONTHLY_LIMIT => FieldTypes::FIELD_TYPE_NUMBER,
             ],
             $types
         );

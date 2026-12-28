@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Show how much of Resend's daily and monthly limits is used, on the dashboard and the settings page.
+- Add `Quota`, for code that wants to know how many emails are left, and the `wp_resend_quota_threshold` action.
+- Add the "Monthly Limit" setting, for paid plans.
+
 ## 1.1.0
 
 - Add the `wp_resend_response` action, which passes each of Resend's responses to other code.
