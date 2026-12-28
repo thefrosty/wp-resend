@@ -99,6 +99,30 @@ add_action('wp_resend_response', static function (Psr\Http\Message\ResponseInter
 });
 ```
 
+## Bounces and spam reports
+
+Resend can tell your site what happened to an email after it was sent. Bounces and spam reports matter most: Resend can
+[close an account](https://resend.com/legal/acceptable-use) that has too many.
+
+1. In **Settings → Resend**, copy the webhook's address from the "Webhook Signing Secret" setting.
+2. Add a webhook with that address in [Resend](https://resend.com/webhooks), for `email.bounced` and `email.complained`.
+3. Copy its signing secret back into the setting.
+
+Each event then fires `wp_resend_event`, once. Nothing else happens by itself, so this is where you stop emailing an
+address:
+
+```php
+use TheFrosty\WpResend\Webhook\Endpoint;
+
+add_action(Endpoint::ACTION_EVENT, static function (string $type, array $data): void {
+    if ($type === Endpoint::EVENT_BOUNCED || $type === Endpoint::EVENT_COMPLAINED) {
+        foreach ($data['to'] ?? [] as $email) {
+            // Take $email off your list.
+        }
+    }
+}, 10, 2);
+```
+
 ## WP-CLI
 
 ```shell

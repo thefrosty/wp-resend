@@ -53,6 +53,7 @@ PHPUnit needs a MySQL or MariaDB database. `tests/wp-tests-config.php` reads `WO
 | `Quota\Period`        | `src/Quota/Period.php`        | A day and a month: the free plan's limits and the headers |
 | `Quota\Quota`         | `src/Quota/Quota.php`         | How many emails are sent and left, from Resend's headers  |
 | `Settings\Settings`   | `src/Settings/Settings.php`   | The settings page, the settings' names and the "not set up" notice |
+| `Webhook\Endpoint`    | `src/Webhook/Endpoint.php`    | Receives Resend's webhooks, and fires `wp_resend_event`   |
 
 ### Sending
 
@@ -73,8 +74,8 @@ PHPUnit needs a MySQL or MariaDB database. `tests/wp-tests-config.php` reads `WO
 
 ### Settings Storage
 
-One option, `Settings::SECTION`. Read it with `dwnload/wp-settings-api` directly: `Options::getSecret()` for the API key,
-`Options::getOption()` for the rest.
+One option, `Settings::SECTION`. Read it with `dwnload/wp-settings-api` directly: `Options::getSecret()` for the API key
+and the webhook's signing secret, `Options::getOption()` for the rest.
 
 ## Coding Standards
 

@@ -36,6 +36,7 @@ PluginFactory::create('wp-resend', __FILE__)
     ->add($quota)
     ->add(new Settings())
     ->add(new WpSettingsApi(Settings::factory('1.2.0')))
+    ->add(new Webhook\Endpoint())
     // Composer owns updates, not WordPress.
     ->add(new DisablePluginAutoUpdates())
     ->add(new DisablePluginUpdateCheck())

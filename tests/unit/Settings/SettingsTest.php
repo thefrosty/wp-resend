@@ -9,8 +9,10 @@ use Dwnload\WpSettingsApi\Settings\FieldTypes;
 use Dwnload\WpSettingsApi\Settings\SectionManager;
 use Dwnload\WpSettingsApi\WpSettingsApi;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use TheFrosty\Tests\WpResend\TestCase;
 use TheFrosty\WpResend\Settings\Settings;
+use TheFrosty\WpResend\Webhook\Endpoint;
 use function apply_filters;
 use function array_map;
 use function array_values;
@@ -27,6 +29,7 @@ use function wp_set_current_user;
  * @package TheFrosty\Tests\WpResend\Settings
  */
 #[CoversClass(Settings::class)]
+#[UsesClass(Endpoint::class)]
 final class SettingsTest extends TestCase
 {
 
@@ -98,6 +101,7 @@ final class SettingsTest extends TestCase
                 Settings::SETTING_FROM_EMAIL => FieldTypes::FIELD_TYPE_EMAIL,
                 Settings::SETTING_FROM_NAME => FieldTypes::FIELD_TYPE_TEXT,
                 Settings::SETTING_MONTHLY_LIMIT => FieldTypes::FIELD_TYPE_NUMBER,
+                Settings::SETTING_WEBHOOK_SECRET => FieldTypes::FIELD_TYPE_SECRET,
             ],
             $types
         );
