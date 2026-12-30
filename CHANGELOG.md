@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix the Resend settings showing on the settings pages of other plugins that use `dwnload/wp-settings-api`.
+
 ## 1.2.0
 
 - Show how much of Resend's daily and monthly limits is used, on the dashboard and the settings page.
