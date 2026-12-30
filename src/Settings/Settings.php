@@ -91,18 +91,28 @@ final class Settings extends AbstractHookProvider
      */
     public function addHooks(): void
     {
-        $this->addAction(sprintf(WpSettingsApi::HOOK_INIT_SLUG__S, self::MENU_SLUG), [$this, 'init'], 10, 2);
+        $this->addAction(WpSettingsApi::HOOK_INIT, [$this, 'init'], 10, 3);
         $this->addAction('admin_notices', [$this, 'adminNotice']);
         $this->addFilter('plugin_action_links_' . $this->getPlugin()->getBasename(), [$this, 'addSettingsLink']);
     }
 
     /**
      * Register the section and its fields.
+     * Not on HOOK_INIT_SLUG__S: up to version 4.4.0 of the library (and another plugin's copy can load first), it also
+     * fires for other plugins, which adds our section to their settings pages.
      * @param SectionManager $section_manager
      * @param FieldManager $field_manager
+     * @param WpSettingsApi $wp_settings_api
      */
-    protected function init(SectionManager $section_manager, FieldManager $field_manager): void
-    {
+    protected function init(
+        SectionManager $section_manager,
+        FieldManager $field_manager,
+        WpSettingsApi $wp_settings_api
+    ): void {
+        if (!$wp_settings_api->isCurrentMenuSlug(self::MENU_SLUG)) {
+            return;
+        }
+
         $section_id = $section_manager->addSection(
             new SettingSection([
                 SettingSection::SECTION_ID => self::SECTION,

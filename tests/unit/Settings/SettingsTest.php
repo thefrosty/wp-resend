@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TheFrosty\Tests\WpResend\Settings;
 
+use Dwnload\WpSettingsApi\Api\PluginSettings;
 use Dwnload\WpSettingsApi\Settings\FieldManager;
 use Dwnload\WpSettingsApi\Settings\FieldTypes;
 use Dwnload\WpSettingsApi\Settings\SectionManager;
@@ -21,7 +22,6 @@ use function get_echo;
 use function remove_all_actions;
 use function remove_all_filters;
 use function set_current_screen;
-use function sprintf;
 use function wp_set_current_user;
 
 /**
@@ -79,13 +79,25 @@ final class SettingsTest extends TestCase
     }
 
     /**
+     * Every plugin that uses the settings library fires the same hook. Theirs doesn't get our section.
+     */
+    public function testSectionIsOnlyOnItsOwnPage(): void
+    {
+        $slug = 'other-plugin-settings';
+        $api = new WpSettingsApi(new PluginSettings(['menu-slug' => $slug]));
+        do_action(WpSettingsApi::HOOK_INIT, new SectionManager($api), new FieldManager(), $api);
+
+        $this->assertSame([], SectionManager::getSection($slug));
+    }
+
+    /**
      * The fields are in the option the mailer reads, and the key is a secret.
      */
     public function testFields(): void
     {
         $api = new WpSettingsApi(Settings::factory('1.0.0'));
         do_action(
-            sprintf(WpSettingsApi::HOOK_INIT_SLUG__S, Settings::MENU_SLUG),
+            WpSettingsApi::HOOK_INIT,
             new SectionManager($api),
             new FieldManager(),
             $api
