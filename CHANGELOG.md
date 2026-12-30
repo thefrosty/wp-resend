@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.1
 
 - Fix the Resend settings showing on the settings pages of other plugins that use `dwnload/wp-settings-api`.
 
