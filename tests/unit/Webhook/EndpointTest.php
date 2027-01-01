@@ -163,7 +163,7 @@ final class EndpointTest extends TestCase
      */
     private function request(string $body, array $headers): WP_REST_Response
     {
-        $request = new WP_REST_Request(WP_REST_Server::CREATABLE, '/' . Endpoint::NAMESPACE . Endpoint::ROUTE);
+        $request = new WP_REST_Request(WP_REST_Server::CREATABLE, '/' . Endpoint::ROUTE_NAMESPACE . Endpoint::ROUTE);
         $request->set_headers($headers + ['content-type' => 'application/json']);
         $request->set_body($body);
 
