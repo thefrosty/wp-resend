@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2
+
+- Rename `Endpoint::NAMESPACE` to `Endpoint::ROUTE_NAMESPACE`, because PHP 8.6 deprecates class constants with the old
+  name.
+
 ## 1.2.1
 
 - Fix the Resend settings showing on the settings pages of other plugins that use `dwnload/wp-settings-api`.
