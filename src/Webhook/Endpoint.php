@@ -39,8 +39,8 @@ final class Endpoint extends AbstractHookProvider
     public const string ACTION_EVENT = 'wp_resend_event';
     public const string EVENT_BOUNCED = 'email.bounced';
     public const string EVENT_COMPLAINED = 'email.complained';
-    public const string NAMESPACE = 'wp-resend/v1';
     public const string ROUTE = '/webhook';
+    public const string ROUTE_NAMESPACE = 'wp-resend/v1';
 
     private const string HEADER_ID = 'svix-id';
     private const string HEADER_SIGNATURE = 'svix-signature';
@@ -57,7 +57,7 @@ final class Endpoint extends AbstractHookProvider
      */
     public static function getUrl(): string
     {
-        return rest_url(self::NAMESPACE . self::ROUTE);
+        return rest_url(self::ROUTE_NAMESPACE . self::ROUTE);
     }
 
     /**
@@ -77,7 +77,7 @@ final class Endpoint extends AbstractHookProvider
             return;
         }
 
-        register_rest_route(self::NAMESPACE, self::ROUTE, [
+        register_rest_route(self::ROUTE_NAMESPACE, self::ROUTE, [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => fn(WP_REST_Request $request): WP_REST_Response => $this->receive($request),
             'permission_callback' => fn(WP_REST_Request $request): bool|WP_Error => $this->verify($request),
