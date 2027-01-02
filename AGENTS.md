@@ -92,5 +92,6 @@ and the webhook's signing secret, `Options::getOption()` for the rest.
 
 `.github/workflows/publish.yml` then publishes the GitHub release with GitHub's notes, and updates the download on the
 store (with the `EDD_STORE_USER` and `EDD_STORE_APPLICATION_PASSWORD` secrets). It fails when the tag isn't the version in
-the plugin's header. A version with letters, such as `1.2.3-RC1`, is a pre-release, which the store doesn't get. Packagist
+the plugin's header, or `CHANGELOG.md` doesn't have its changes: the store shows those, not GitHub's notes. A version with
+letters, such as `1.2.3-RC1`, is a pre-release, which the store doesn't get. Packagist
 picks up the tag; there's no ZIP.
