@@ -35,6 +35,7 @@ jobs:
         id: release
         uses: thefrosty/wp-utilities-dev/actions/create-release@main
         with:
+          changelog-file: CHANGELOG.md # Nothing is released without the version's changes.
           tag-prefix: none
           version: ${{ github.event_name == 'push' && github.ref_name || '' }}
 
@@ -47,5 +48,6 @@ jobs:
           download-id: '248307'
           username: ${{ secrets.EDD_STORE_USER }}
           application-password: ${{ secrets.EDD_STORE_APPLICATION_PASSWORD }}
+          changelog-source: file
           file-mode: none
           tag: ${{ steps.release.outputs.tag }}
